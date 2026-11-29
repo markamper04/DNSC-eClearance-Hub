@@ -45,7 +45,7 @@ body {
   outline-offset: 2px;
 }
 
-/* App Shell with subtle 200ms sidebar mini-rail collapse + DNSC green outer frame */
+/* App shell */
 .shell {
   min-height: 100dvh;
   display: grid;
@@ -391,6 +391,8 @@ tbody th, tbody td {
 }
 
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+tbody tr[data-sid] { cursor: pointer; }
+tbody tr[data-sid]:hover th, tbody tr[data-sid]:hover td { background: #F8FAFC; }
 
 tbody th {
   position: sticky;
@@ -421,7 +423,7 @@ tbody th {
   }
 }
 
-/* Modern Split Sign-In (DNSC campus hero + clean white form pane) */
+/* Sign-in split layout */
 .login-split {
   min-height: 100dvh;
   display: grid;

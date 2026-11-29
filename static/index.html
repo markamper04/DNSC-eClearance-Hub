@@ -18,7 +18,7 @@
 <body>
   <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
 
-  <!-- Sign In View (Modern Split Layout) -->
+  <!-- Sign in -->
   <main id="view-login" class="login-split">
     <section class="login-hero" aria-label="DNSC e-Clearance Hub">
       <div class="login-hero-inner">
@@ -58,7 +58,7 @@
     </section>
   </main>
 
-  <!-- Authenticated App Shell -->
+  <!-- App shell -->
   <div id="view-app" class="shell" hidden>
     <aside id="app-sidebar" class="sidebar" aria-label="Primary">
       <div class="brand">
@@ -181,32 +181,30 @@
             <div id="verify-result" class="notice" hidden style="margin-top:0.75rem;"></div>
           </div>
 
-          <div class="panel" style="margin-top:1rem;">
-            <div class="page-head" style="margin-bottom:0.75rem;">
-              <h2 style="margin:0;">Students</h2>
-              <search>
-                <form id="staff-search-form" class="row-actions">
-                  <label for="staff-search-q" class="visually-hidden">Search students</label>
-                  <input id="staff-search-q" type="search" placeholder="Search ID or name">
-                  <button type="submit" class="btn-secondary">Search</button>
-                </form>
-              </search>
-            </div>
-            <div tabindex="0" role="region" aria-labelledby="staff-table-cap" class="table-wrapper">
-              <table>
-                <caption id="staff-table-cap">Student Clearance Directory</caption>
-                <thead>
-                  <tr>
-                    <th>Student ID</th>
-                    <th>Name</th>
-                    <th>Program</th>
-                    <th>Overall</th>
-                    <th>Offices</th>
-                  </tr>
-                </thead>
-                <tbody id="staff-students-body"></tbody>
-              </table>
-            </div>
+          <div class="page-head" style="margin:1.25rem 0 0.75rem;">
+            <h2 style="margin:0;font-size:1.05rem;">Students</h2>
+            <search>
+              <form id="staff-search-form" class="row-actions">
+                <label for="staff-search-q" class="visually-hidden">Search students</label>
+                <input id="staff-search-q" type="search" placeholder="Search ID or name">
+                <button type="submit" class="btn-secondary">Search</button>
+              </form>
+            </search>
+          </div>
+          <div tabindex="0" role="region" aria-labelledby="staff-table-cap" class="table-wrapper">
+            <table>
+              <caption id="staff-table-cap">Student Clearance Directory (click a row to select)</caption>
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Program</th>
+                  <th>Overall</th>
+                  <th>Offices</th>
+                </tr>
+              </thead>
+              <tbody id="staff-students-body"></tbody>
+            </table>
           </div>
         </section>
 

@@ -1,4 +1,4 @@
-"""DNSC e-Clearance Hub - Flask REST API (R7, R10-R16)."""
+"""DNSC e-Clearance Hub Flask API."""
 import base64
 import csv
 import hashlib

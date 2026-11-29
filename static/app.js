@@ -1,4 +1,4 @@
-// Set to your Render API URL when deploying static/ to Vercel ("" = same origin)
+// Leave empty when served from the same host as the API
 const API_BASE = "";
 
 const state = {
@@ -171,7 +171,7 @@ async function loadStaffView(query = "") {
     const qs = query ? `?q=${encodeURIComponent(query)}` : "";
     const data = await api(`/api/staff/students${qs}`);
     $("staff-students-body").innerHTML = data.students.map((s) => `
-      <tr>
+      <tr data-sid="${esc(s.student_id)}">
         <th>${esc(s.student_id)}</th>
         <td data-label="Name">${esc(s.name)}</td>
         <td data-label="Program">${esc(s.program)} ${esc(s.year)}</td>
@@ -294,6 +294,13 @@ $("staff-update-form").addEventListener("submit", async (e) => {
 $("staff-search-form").addEventListener("submit", (e) => {
   e.preventDefault();
   loadStaffView($("staff-search-q").value.trim());
+});
+
+$("staff-students-body").addEventListener("click", (e) => {
+  const row = e.target.closest("tr[data-sid]");
+  if (!row) return;
+  $("staff-sid").value = row.dataset.sid;
+  $("staff-reason").focus();
 });
 
 $("verify-slip-form").addEventListener("submit", async (e) => {

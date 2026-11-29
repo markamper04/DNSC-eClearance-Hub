@@ -1,4 +1,4 @@
-"""External API clients for Registrar (R5) and Nager.Date PH Holidays (R6)."""
+"""Registrar and Nager.Date public holidays API clients."""
 from datetime import date, timedelta
 import os
 import time
@@ -88,7 +88,7 @@ def compute_deadline(start_date=None, working_days=None, holidays=None):
         try:
             holidays = fetch_ph_holidays(current.year)
         except ExternalAPIError:
-            # shortcut: fall back to weekends-only if Nager.Date is offline during demo
+            # Fall back to weekends-only if Nager.Date is unreachable
             holidays = set()
 
     counted = 0
