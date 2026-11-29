@@ -25,16 +25,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# ---------------------------------------------------------------------------
 # Step 1: Environment & Default Paths (R13)
-# ---------------------------------------------------------------------------
 DEFAULT_HMAC_KEY = os.getenv("MANIFEST_HMAC_KEY") or os.getenv("STARTER_HMAC_KEY") or ""
 DEFAULT_PROCESSED_MANIFESTS_PATH = Path("logs/processed_manifests.json")
 DEFAULT_REJECT_LOG_PATH = Path("logs/rejects.log")
 
-# ---------------------------------------------------------------------------
 # Step 2: Allow-Lists & Result Structure (R11)
-# ---------------------------------------------------------------------------
 STUDENT_ID_RE = re.compile(r"^\d{4}-\d{5}$")
 NAME_RE = re.compile(r"^[A-Z][A-Z\s'-]+,\s[A-Za-z][A-Za-z\s'-]+\s[A-Z]\.$")
 NUMERIC_RE = re.compile(r"^\d+(\.\d{1,2})?$")
@@ -73,9 +69,7 @@ class ImportResult:
     rejects: list[dict[str, Any]] = field(default_factory=list)
 
 
-# ---------------------------------------------------------------------------
 # Step 3: Pre-Import Security Gate — verify_manifest() + Replay Check (R14)
-# ---------------------------------------------------------------------------
 def _load_processed_manifests(processed_path: Path) -> set[str]:
     if not processed_path.exists():
         return set()
@@ -170,9 +164,7 @@ def verify_manifest(
     return manifest
 
 
-# ---------------------------------------------------------------------------
 # Step 4: Shared Reject Logger (R9)
-# ---------------------------------------------------------------------------
 def log_reject(
     rejects_list: list[dict[str, Any]],
     source_file: str,
@@ -201,9 +193,7 @@ def log_reject(
     return entry
 
 
-# ---------------------------------------------------------------------------
 # Step 5: Parameterized SQLite Upsert Helper (R13)
-# ---------------------------------------------------------------------------
 def upsert_clearance(
     conn: sqlite3.Connection,
     student_id: str,
@@ -234,9 +224,7 @@ def upsert_clearance(
     )
 
 
-# ---------------------------------------------------------------------------
 # Step 6: Library XML Importer
-# ---------------------------------------------------------------------------
 def import_library_xml(
     xml_path: str | Path,
     conn: sqlite3.Connection,
@@ -419,9 +407,7 @@ def import_library_xml(
     return result
 
 
-# ---------------------------------------------------------------------------
 # Step 7: Accounting CSV Importer
-# ---------------------------------------------------------------------------
 def import_accounting_csv(
     csv_path: str | Path,
     conn: sqlite3.Connection,
@@ -587,9 +573,7 @@ def import_accounting_csv(
     return result
 
 
-# ---------------------------------------------------------------------------
 # Step 8: Smoke Test Runner
-# ---------------------------------------------------------------------------
 def _load_starter_students(json_path: Path) -> list[dict[str, Any]]:
     with json_path.open("r", encoding="utf-8") as fh:
         payload = json.load(fh)

@@ -29,9 +29,7 @@ TEST_HMAC_KEY = "test-secret-key"
 STARTER_DEMO_HMAC_KEY = "it312-starter-demo-key-change-me"
 
 
-# ---------------------------------------------------------------------------
 # Helpers for building synthetic XML / CSV payloads
-# ---------------------------------------------------------------------------
 def _make_library_xml(borrowers_xml: str) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -71,9 +69,7 @@ def _make_accounting_csv(rows: list[str]) -> str:
     return "\n".join([header, *rows]) + "\n"
 
 
-# ---------------------------------------------------------------------------
 # Step 1: Reusable Pytest Fixtures
-# ---------------------------------------------------------------------------
 @pytest.fixture
 def starter_students() -> list[dict]:
     payload = json.loads(STARTER_STUDENTS_PATH.read_text(encoding="utf-8"))
@@ -139,9 +135,7 @@ def sign_file() -> Callable[..., Path]:
     return _sign
 
 
-# ---------------------------------------------------------------------------
 # Step 2: Valid Mapping Tests (3 Test Cases)
-# ---------------------------------------------------------------------------
 def test_library_xml_maps_cleared_and_hold(
     tmp_path: Path,
     db_conn: sqlite3.Connection,
@@ -303,9 +297,7 @@ def test_importer_upsert_updates_existing_clearance(
     assert rows[0]["reason"] == ""
 
 
-# ---------------------------------------------------------------------------
 # Step 3: Dirty-Data Reject Tests — Library XML (7 Test Cases)
-# ---------------------------------------------------------------------------
 def test_library_rejects_bad_student_id(
     tmp_path: Path,
     db_conn: sqlite3.Connection,
@@ -501,9 +493,7 @@ def test_library_rejects_duplicate_card(
     assert res.rejects[0]["error_code"] == "ERR_DUPLICATE_CARD"
 
 
-# ---------------------------------------------------------------------------
 # Step 3: Dirty-Data Reject Tests — Accounting CSV (4 Test Cases)
-# ---------------------------------------------------------------------------
 def test_accounting_rejects_formatted_amount_with_comma(
     tmp_path: Path,
     db_conn: sqlite3.Connection,
@@ -616,9 +606,7 @@ def test_accounting_rejects_unknown_student(
     assert res.rejects[0]["error_code"] == "ERR_UNKNOWN_STUDENT"
 
 
-# ---------------------------------------------------------------------------
 # Step 4: Security & Tamper Tests (3 Test Cases — R14)
-# ---------------------------------------------------------------------------
 def test_rejects_starter_kit_tamper_tests(
     tmp_path: Path,
     db_conn: sqlite3.Connection,
@@ -691,9 +679,7 @@ def test_rejects_replayed_file(
         )
 
 
-# ---------------------------------------------------------------------------
 # Step 5: automate.py End-to-End Tests (2 Test Cases)
-# ---------------------------------------------------------------------------
 def test_automate_archives_valid_files_and_writes_timestamped_log(
     tmp_path: Path,
     valid_student_ids: set[str],
