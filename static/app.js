@@ -34,6 +34,19 @@ function showFlash(msg, isError = false) {
   }
 }
 
+async function withLoading(btn, label, fn) {
+  if (!btn) return fn();
+  const prev = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${esc(label)}`;
+  try {
+    return await fn();
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = prev;
+  }
+}
+
 function clearFlash() {
   clearTimeout(flashTimer);
   $("app-flash").hidden = true;
@@ -292,30 +305,32 @@ $("login-form").addEventListener("submit", async (e) => {
   }
   const errBox = $("login-error");
   errBox.hidden = true;
-  $("login-submit").disabled = true;
-  try {
-    const data = await api("/api/auth/login", {
-      method: "POST",
-      body: JSON.stringify({
-        username: $("login-username").value.trim(),
-        password: $("login-password").value,
-      }),
-    });
-    state.token = data.token;
-    sessionStorage.setItem("hub_token", data.token);
-    await bootSession();
-  } catch (err) {
-    errBox.textContent = err.message;
-    errBox.hidden = false;
-  } finally {
-    $("login-submit").disabled = false;
-  }
+  await withLoading($("login-submit"), "Signing in...", async () => {
+    try {
+      const data = await api("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          username: $("login-username").value.trim(),
+          password: $("login-password").value,
+        }),
+      });
+      state.token = data.token;
+      sessionStorage.setItem("hub_token", data.token);
+      await bootSession();
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.hidden = false;
+    }
+  });
 });
 
 $("logout-btn").addEventListener("click", () => {
   stopQrScanner();
   $("user-menu-popover").hidePopover();
   $("login-form").reset();
+  $("staff-update-form").reset();
+  $("verify-slip-form").reset();
+  $("verify-result").hidden = true;
   sessionStorage.removeItem("hub_token");
   state.token = "";
   state.user = null;
@@ -335,21 +350,24 @@ $("sidebar-toggle").addEventListener("click", () => {
 $("staff-update-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!e.target.checkValidity()) { e.target.querySelector(":invalid")?.focus(); return; }
-  try {
-    await api("/api/staff/clearance", {
-      method: "POST",
-      body: JSON.stringify({
-        student_id: $("staff-sid").value.trim(),
-        office: $("staff-office").value,
-        status: $("staff-status").value,
-        reason: $("staff-reason").value.trim(),
-      }),
-    });
-    showFlash("Clearance status updated.");
-    loadStaffView($("staff-search-q").value.trim());
-  } catch (err) {
-    showFlash(err.message, true);
-  }
+  const btn = e.target.querySelector('button[type="submit"]');
+  await withLoading(btn, "Saving...", async () => {
+    try {
+      await api("/api/staff/clearance", {
+        method: "POST",
+        body: JSON.stringify({
+          student_id: $("staff-sid").value.trim(),
+          office: $("staff-office").value,
+          status: $("staff-status").value,
+          reason: $("staff-reason").value.trim(),
+        }),
+      });
+      showFlash("Clearance status updated.");
+      loadStaffView($("staff-search-q").value.trim());
+    } catch (err) {
+      showFlash(err.message, true);
+    }
+  });
 });
 
 $("staff-search-form").addEventListener("submit", (e) => {
@@ -475,40 +493,45 @@ $("verify-slip-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const tok = $("verify-token-input").value.trim();
   if (!tok) return;
-  await verifySlipToken(tok);
+  const btn = e.target.querySelector('button[type="submit"]');
+  await withLoading(btn, "Verifying...", () => verifySlipToken(tok));
 });
 
 $("scan-qr-btn").addEventListener("click", startQrScanner);
 $("stop-scan-btn").addEventListener("click", stopQrScanner);
 
-$("sync-registrar-btn").addEventListener("click", async () => {
-  try {
-    const res = await api("/api/admin/sync-registrar", { method: "POST" });
-    showFlash(`Synced ${res.synced} students from Registrar API.`);
-    loadAdminView();
-  } catch (err) {
-    showFlash(err.message, true);
-  }
+$("sync-registrar-btn").addEventListener("click", async (e) => {
+  await withLoading(e.currentTarget, "Syncing...", async () => {
+    try {
+      const res = await api("/api/admin/sync-registrar", { method: "POST" });
+      showFlash(`Synced ${res.synced} students from Registrar API.`);
+      loadAdminView();
+    } catch (err) {
+      showFlash(err.message, true);
+    }
+  });
 });
 
 document.querySelectorAll("[data-export]").forEach((btn) => {
   btn.addEventListener("click", async () => {
     const fmt = btn.dataset.export;
-    try {
-      const res = await fetch(`${API_BASE}/api/admin/reports?format=${fmt}`, {
-        headers: { Authorization: `Bearer ${state.token}` },
-      });
-      if (!res.ok) throw new Error(`Export failed (${res.status})`);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `clearance_report.${fmt}`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      showFlash(err.message, true);
-    }
+    await withLoading(btn, "Exporting...", async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/reports?format=${fmt}`, {
+          headers: { Authorization: `Bearer ${state.token}` },
+        });
+        if (!res.ok) throw new Error(`Export failed (${res.status})`);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `clearance_report.${fmt}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        showFlash(err.message, true);
+      }
+    });
   });
 });
 

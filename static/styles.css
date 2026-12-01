@@ -713,7 +713,33 @@ input, select {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 0.75rem;
-  align-items: end;
+  align-items: start;
+}
+
+.form-grid button[type="submit"] {
+  margin-top: 1.6rem;
+}
+
+@media (max-width: 760px) {
+  .form-grid button[type="submit"] {
+    margin-top: 0;
+  }
+}
+
+.btn-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -2px;
+  margin-right: 0.4rem;
+  animation: btn-spin 0.65s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
 }
 
 .qr-wrap {
@@ -892,6 +918,9 @@ input, select {
 @media (prefers-reduced-motion: reduce) {
   .shell, .sidebar, .nav-btn, .menu-toggle, .btn-primary {
     transition: none;
+  }
+  .btn-spinner {
+    animation: none;
   }
 }
 
