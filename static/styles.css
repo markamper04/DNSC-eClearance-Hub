@@ -352,8 +352,8 @@ body {
 
 .notice {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: flex-start;
+  gap: 0.65rem;
   padding: 0.75rem 0.9rem;
   border-radius: 10px;
   font-size: 0.875rem;
@@ -366,6 +366,13 @@ body {
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  margin-top: 0.1rem;
+}
+
+.notice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .notice-close {
@@ -375,14 +382,14 @@ body {
   height: 28px;
   border: 0;
   border-radius: 6px;
-  background: transparent;
+  background: rgba(15, 23, 42, 0.07);
   color: inherit;
   display: grid;
   place-items: center;
   cursor: pointer;
 }
 
-.notice-close:hover { background: rgba(15, 23, 42, 0.08); }
+.notice-close:hover { background: rgba(15, 23, 42, 0.14); }
 
 .notice-error { background: var(--err-bg); color: var(--err-ink); border-color: #FCA5A5; }
 .notice-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #86EFAC; }

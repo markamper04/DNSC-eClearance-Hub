@@ -397,7 +397,7 @@ def admin_sync_registrar():
             with open(seed_json, encoding="utf-8") as f:
                 students = json.load(f).get("students", [])
         else:
-            return jsonify({"error": str(exc)}), 502
+            return jsonify({"error": "Registrar API unreachable. Start registrar_mock_api.py and try again."}), 502
 
     db = get_db()
     _upsert_students(db, students, g.user["sub"])

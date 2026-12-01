@@ -19,7 +19,7 @@ function renderNotice(el, msg, isError, onDismiss) {
     ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
     : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   el.className = `${el.id === "app-flash" ? "notice toast" : "notice"} ${isError ? "notice-error" : "notice-ok"}`;
-  el.innerHTML = `<span class="notice-icon">${icon}</span><span>${esc(msg)}</span><button type="button" class="notice-close" aria-label="Dismiss notification"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  el.innerHTML = `<span class="notice-icon">${icon}</span><span class="notice-text">${esc(msg)}</span><button type="button" class="notice-close" aria-label="Dismiss notification"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
   el.querySelector(".notice-close").addEventListener("click", onDismiss);
   el.hidden = false;
 }
