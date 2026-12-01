@@ -85,7 +85,15 @@
         </div>
       </header>
 
-      <nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+      <nav id="mobile-nav" class="mobile-nav" popover="auto" aria-label="Mobile navigation">
+        <div class="mobile-nav-head">
+          <div class="brand" style="flex:1;">
+            <img src="eclearance-logo.png" alt="DNSC e-Clearance Hub" style="width:100%;height:38px;object-fit:contain;">
+          </div>
+          <button type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide" aria-label="Close navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
         <ul id="mobile-nav-list" class="nav-list"></ul>
       </nav>
 
