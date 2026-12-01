@@ -12,15 +12,30 @@ function announce(msg) {
   $("live-announcer").textContent = msg;
 }
 
-function showFlash(msg, isError = false) {
-  const el = $("app-flash");
-  el.textContent = msg;
-  el.className = `notice ${isError ? "notice-error" : "notice-ok"}`;
+let flashTimer = 0;
+
+function renderNotice(el, msg, isError, onDismiss) {
+  const icon = isError
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  el.className = `${el.id === "app-flash" ? "notice toast" : "notice"} ${isError ? "notice-error" : "notice-ok"}`;
+  el.innerHTML = `<span class="notice-icon">${icon}</span><span>${esc(msg)}</span><button type="button" class="notice-close" aria-label="Dismiss notification"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  el.querySelector(".notice-close").addEventListener("click", onDismiss);
   el.hidden = false;
+}
+
+function showFlash(msg, isError = false) {
+  clearTimeout(flashTimer);
+  const el = $("app-flash");
+  renderNotice(el, msg, isError, clearFlash);
   announce(msg);
+  if (!isError) {
+    flashTimer = setTimeout(clearFlash, 4000);
+  }
 }
 
 function clearFlash() {
+  clearTimeout(flashTimer);
   $("app-flash").hidden = true;
 }
 
@@ -334,23 +349,24 @@ function loadJsQr() {
   });
 }
 
-async function verifySlipToken(tok) {
+function showVerifyNotice(msg, isError = false) {
   const out = $("verify-result");
+  renderNotice(out, msg, isError, () => { out.hidden = true; });
+  announce(msg);
+}
+
+async function verifySlipToken(tok) {
   try {
     const res = await api(`/api/clearance/verify?token=${encodeURIComponent(tok)}`);
-    out.textContent = `VALID: ${res.student_id} (${res.overall_status})`;
-    out.className = "notice notice-ok";
-    out.hidden = false;
+    showVerifyNotice(`VALID: ${res.student_id} (${res.overall_status})`);
   } catch (err) {
-    out.textContent = `INVALID: ${err.message}`;
-    out.className = "notice notice-error";
-    out.hidden = false;
+    showVerifyNotice(`INVALID: ${err.message}`, true);
   }
 }
 
 async function startQrScanner() {
   if (!navigator.mediaDevices?.getUserMedia) {
-    showFlash("Camera access requires HTTPS or localhost.", true);
+    showVerifyNotice("Camera access requires HTTPS or localhost. Paste the slip token above instead.", true);
     return;
   }
   stopQrScanner();
@@ -363,8 +379,8 @@ async function startQrScanner() {
   if (!detector) {
     try {
       jsQrFn = await loadJsQr();
-    } catch (err) {
-      showFlash(err.message, true);
+    } catch {
+      showVerifyNotice("QR decoder unavailable offline. Paste the slip token above instead.", true);
       return;
     }
   }
@@ -372,7 +388,7 @@ async function startQrScanner() {
   try {
     qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
   } catch {
-    showFlash("Camera permission denied or no camera found.", true);
+    showVerifyNotice("Camera unavailable — allow camera access or paste the slip token above.", true);
     return;
   }
 

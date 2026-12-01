@@ -336,15 +336,50 @@ body {
 .badge-hold { background: var(--hold-bg); color: var(--hold-ink); }
 
 .notice {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
   font-size: 0.875rem;
+  font-weight: 500;
   border: 1px solid var(--border-strong);
   background: var(--surface);
 }
 
+.notice-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.notice-close {
+  margin-left: auto;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.notice-close:hover { background: rgba(15, 23, 42, 0.08); }
+
 .notice-error { background: var(--err-bg); color: var(--err-ink); border-color: #FCA5A5; }
 .notice-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #86EFAC; }
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  max-width: min(420px, calc(100vw - 2rem));
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+}
 
 /* Responsive Table */
 .table-wrapper {
@@ -402,7 +437,8 @@ tbody th {
 }
 
 @container (width < 560px) {
-  table, thead, tbody, tr, th, td { display: block; }
+  table, caption, thead, tbody, tr, th, td { display: block; }
+  caption { width: 100%; }
   thead { display: none; }
   tr {
     margin: 0.75rem 0;
@@ -726,6 +762,7 @@ input, select {
     border-radius: 0;
   }
   .sidebar { display: none; }
+  .toast { left: 1rem; right: 1rem; bottom: 1rem; max-width: none; }
 }
 
 .mobile-nav[popover] {
