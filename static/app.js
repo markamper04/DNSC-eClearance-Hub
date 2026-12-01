@@ -71,14 +71,12 @@ function renderNav(role) {
       const li = document.createElement("li");
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = isMobile ? "btn-secondary btn-full" : "nav-btn";
+      btn.className = "nav-btn";
       btn.dataset.panel = item.id;
       btn.setAttribute("aria-label", item.label);
       btn.title = item.label;
       if (idx === 0) btn.setAttribute("aria-current", "page");
-      btn.innerHTML = isMobile
-        ? esc(item.label)
-        : `<span class="nav-btn-left">${iconSvg(item.id)}<span class="nav-btn-label">${esc(item.label)}</span></span>${arrowSvg}`;
+      btn.innerHTML = `<span class="nav-btn-left">${iconSvg(item.id)}<span class="nav-btn-label">${esc(item.label)}</span></span>${isMobile ? "" : arrowSvg}`;
       btn.addEventListener("click", () => {
         switchPanel(item.id);
         if (isMobile) $("mobile-nav").hidePopover();
@@ -97,10 +95,12 @@ function switchPanel(panelId) {
   ["panel-student", "panel-staff", "panel-admin"].forEach((id) => {
     $(id).hidden = id !== panelId;
   });
-  $("sidebar-nav").querySelectorAll("button").forEach((b) => {
-    const active = b.dataset.panel === panelId;
-    if (active) b.setAttribute("aria-current", "page");
-    else b.removeAttribute("aria-current");
+  ["sidebar-nav", "mobile-nav-list"].forEach((navId) => {
+    $(navId).querySelectorAll("button").forEach((b) => {
+      const active = b.dataset.panel === panelId;
+      if (active) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
   });
   if (panelId === "panel-student") loadStudentView();
   if (panelId === "panel-staff") loadStaffView();
