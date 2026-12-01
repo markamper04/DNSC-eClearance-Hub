@@ -69,12 +69,13 @@ async function api(path, options = {}) {
   return data;
 }
 
-function badgeHTML(status) {
+function badgeHTML(status, label = status) {
   const ok = status === "CLEARED";
   const icon = ok
     ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
     : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  return `<span class="badge ${ok ? "badge-ok" : "badge-hold"}">${icon} ${status}</span>`;
+  const sr = label === status ? "" : `<span class="visually-hidden">: ${esc(status)}</span>`;
+  return `<span class="badge ${ok ? "badge-ok" : "badge-hold"}">${icon} ${esc(label)}${sr}</span>`;
 }
 
 function esc(str) {
@@ -248,7 +249,7 @@ async function loadStaffView(query = "") {
         <td data-label="Name">${esc(s.name)}</td>
         <td data-label="Program">${esc(s.program)} ${esc(s.year)}</td>
         <td data-label="Overall">${badgeHTML(s.overall_status)}</td>
-        <td data-label="Offices">${s.offices.map((o) => `${esc(o.office)}: ${esc(o.status)}`).join(" · ")}</td>
+        <td data-label="Offices"><div class="office-chips">${s.offices.map((o) => badgeHTML(o.status, o.office)).join("")}</div></td>
       </tr>
     `);
   } catch (err) {

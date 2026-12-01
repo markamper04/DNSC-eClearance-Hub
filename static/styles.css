@@ -350,6 +350,17 @@ body {
 .badge-ok { background: var(--ok-bg); color: var(--ok-ink); }
 .badge-hold { background: var(--hold-bg); color: var(--hold-ink); }
 
+.office-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.office-chips .badge {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+}
+
 .notice {
   display: flex;
   align-items: flex-start;
