@@ -92,6 +92,7 @@ function renderNav(role) {
 }
 
 function switchPanel(panelId) {
+  stopQrScanner();
   ["panel-student", "panel-staff", "panel-admin"].forEach((id) => {
     $(id).hidden = id !== panelId;
   });
@@ -253,6 +254,7 @@ $("login-form").addEventListener("submit", async (e) => {
 });
 
 $("logout-btn").addEventListener("click", () => {
+  stopQrScanner();
   $("user-menu-popover").hidePopover();
   $("login-form").reset();
   sessionStorage.removeItem("hub_token");
@@ -303,10 +305,36 @@ $("staff-students-body").addEventListener("click", (e) => {
   $("staff-reason").focus();
 });
 
-$("verify-slip-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const tok = $("verify-token-input").value.trim();
-  if (!tok) return;
+let qrStream = null;
+let qrRaf = 0;
+let qrCanvas = null;
+let qrCtx = null;
+
+function stopQrScanner() {
+  if (qrRaf) cancelAnimationFrame(qrRaf);
+  qrRaf = 0;
+  if (qrStream) {
+    qrStream.getTracks().forEach((t) => t.stop());
+    qrStream = null;
+  }
+  const video = $("qr-video");
+  if (video) video.srcObject = null;
+  const box = $("qr-scanner-box");
+  if (box) box.hidden = true;
+}
+
+function loadJsQr() {
+  if (typeof window.jsQR === "function") return Promise.resolve(window.jsQR);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";
+    s.onload = () => (typeof window.jsQR === "function" ? resolve(window.jsQR) : reject(new Error("QR decoder failed to load")));
+    s.onerror = () => reject(new Error("QR decoder unavailable offline"));
+    document.head.appendChild(s);
+  });
+}
+
+async function verifySlipToken(tok) {
   const out = $("verify-result");
   try {
     const res = await api(`/api/clearance/verify?token=${encodeURIComponent(tok)}`);
@@ -318,7 +346,80 @@ $("verify-slip-form").addEventListener("submit", async (e) => {
     out.className = "notice notice-error";
     out.hidden = false;
   }
+}
+
+async function startQrScanner() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showFlash("Camera access requires HTTPS or localhost.", true);
+    return;
+  }
+  stopQrScanner();
+
+  let detector = null;
+  if ("BarcodeDetector" in window) {
+    try { detector = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch { detector = null; }
+  }
+  let jsQrFn = null;
+  if (!detector) {
+    try {
+      jsQrFn = await loadJsQr();
+    } catch (err) {
+      showFlash(err.message, true);
+      return;
+    }
+  }
+
+  try {
+    qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
+  } catch {
+    showFlash("Camera permission denied or no camera found.", true);
+    return;
+  }
+
+  const video = $("qr-video");
+  video.srcObject = qrStream;
+  $("qr-scanner-box").hidden = false;
+
+  const scanFrame = async () => {
+    if (!qrStream) return;
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      let decoded = "";
+      if (detector) {
+        const codes = await detector.detect(video).catch(() => []);
+        if (codes.length) decoded = (codes[0].rawValue || "").trim();
+      } else if (jsQrFn) {
+        if (!qrCanvas) {
+          qrCanvas = document.createElement("canvas");
+          qrCtx = qrCanvas.getContext("2d", { willReadFrequently: true });
+        }
+        qrCanvas.width = video.videoWidth;
+        qrCanvas.height = video.videoHeight;
+        qrCtx.drawImage(video, 0, 0, qrCanvas.width, qrCanvas.height);
+        const img = qrCtx.getImageData(0, 0, qrCanvas.width, qrCanvas.height);
+        const hit = jsQrFn(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+        if (hit?.data) decoded = hit.data.trim();
+      }
+      if (decoded) {
+        stopQrScanner();
+        $("verify-token-input").value = decoded;
+        await verifySlipToken(decoded);
+        return;
+      }
+    }
+    qrRaf = requestAnimationFrame(scanFrame);
+  };
+  qrRaf = requestAnimationFrame(scanFrame);
+}
+
+$("verify-slip-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const tok = $("verify-token-input").value.trim();
+  if (!tok) return;
+  await verifySlipToken(tok);
 });
+
+$("scan-qr-btn").addEventListener("click", startQrScanner);
+$("stop-scan-btn").addEventListener("click", stopQrScanner);
 
 $("sync-registrar-btn").addEventListener("click", async () => {
   try {

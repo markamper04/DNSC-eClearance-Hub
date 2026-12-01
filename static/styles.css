@@ -672,6 +672,22 @@ input, select {
   border-radius: 10px;
 }
 
+.qr-scanner-box {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.65rem;
+  max-width: 340px;
+}
+
+.qr-scanner-box video {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--dnsc-green);
+  background: #0F172A;
+}
+
 .token-box {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;

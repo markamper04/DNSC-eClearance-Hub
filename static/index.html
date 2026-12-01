@@ -177,7 +177,15 @@
               <label for="verify-token-input" class="visually-hidden">Slip Token</label>
               <input id="verify-token-input" type="text" required placeholder="Paste signed slip token" style="flex:1;min-width:220px;">
               <button type="submit" class="btn-secondary">Verify Slip</button>
+              <button type="button" id="scan-qr-btn" class="btn-primary">Scan QR</button>
             </form>
+            <div id="qr-scanner-box" class="qr-scanner-box" hidden>
+              <video id="qr-video" playsinline muted autoplay></video>
+              <div class="row-actions">
+                <span class="hint">Point camera at a student's QR slip.</span>
+                <button type="button" id="stop-scan-btn" class="btn-secondary">Stop Camera</button>
+              </div>
+            </div>
             <div id="verify-result" class="notice" hidden style="margin-top:0.75rem;"></div>
           </div>
 
