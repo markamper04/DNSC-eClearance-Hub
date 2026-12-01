@@ -55,6 +55,21 @@ body {
   transition: grid-template-columns 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (min-width: 761px) {
+  .shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .main-col {
+    min-height: 0;
+  }
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+}
+
 .shell.sidebar-collapsed {
   grid-template-columns: 68px 1fr;
 }
@@ -733,6 +748,49 @@ input, select {
   padding: 0.6rem;
   border-radius: 8px;
   max-width: 480px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.pager-info {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.pager-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.pager-btn {
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pager-btn:hover:not(:disabled) { background: #F8FAFC; }
+.pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pager-btn[aria-current="page"] {
+  background: var(--dnsc-green);
+  border-color: var(--dnsc-green);
+  color: #FFFFFF;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {

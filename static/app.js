@@ -173,6 +173,48 @@ function renderQrSlip(token) {
   `;
 }
 
+const PAGE_SIZE = 15;
+const pagerState = {
+  staff: { items: [], page: 1 },
+  admin: { items: [], page: 1 },
+};
+
+function renderPaginated(key, tbodyId, pagerId, rowFn) {
+  const st = pagerState[key];
+  const total = st.items.length;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  st.page = Math.min(Math.max(1, st.page), pages);
+  const start = (st.page - 1) * PAGE_SIZE;
+  const slice = st.items.slice(start, start + PAGE_SIZE);
+  $(tbodyId).innerHTML = slice.map(rowFn).join("");
+
+  const pager = $(pagerId);
+  if (total <= PAGE_SIZE) {
+    pager.hidden = true;
+    pager.innerHTML = "";
+    return;
+  }
+  pager.hidden = false;
+  const end = Math.min(total, start + PAGE_SIZE);
+  const pageBtns = Array.from({ length: pages }, (_, i) => i + 1)
+    .map((p) => `<button type="button" class="pager-btn" data-page="${p}" ${p === st.page ? 'aria-current="page"' : ""}>${p}</button>`)
+    .join("");
+  pager.innerHTML = `
+    <span class="pager-info">Showing ${start + 1}–${end} of ${total}</span>
+    <div class="pager-nav">
+      <button type="button" class="pager-btn" data-page="${st.page - 1}" ${st.page === 1 ? "disabled" : ""}>Prev</button>
+      ${pageBtns}
+      <button type="button" class="pager-btn" data-page="${st.page + 1}" ${st.page === pages ? "disabled" : ""}>Next</button>
+    </div>
+  `;
+  pager.querySelectorAll("button[data-page]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      st.page = Number(btn.dataset.page);
+      renderPaginated(key, tbodyId, pagerId, rowFn);
+    });
+  });
+}
+
 async function loadStaffView(query = "") {
   const office = state.user.office;
   $("staff-meta").textContent = office ? `Assigned office: ${office}` : "Admin override: all offices";
@@ -186,7 +228,8 @@ async function loadStaffView(query = "") {
   try {
     const qs = query ? `?q=${encodeURIComponent(query)}` : "";
     const data = await api(`/api/staff/students${qs}`);
-    $("staff-students-body").innerHTML = data.students.map((s) => `
+    pagerState.staff = { items: data.students, page: 1 };
+    renderPaginated("staff", "staff-students-body", "staff-pager", (s) => `
       <tr data-sid="${esc(s.student_id)}">
         <th>${esc(s.student_id)}</th>
         <td data-label="Name">${esc(s.name)}</td>
@@ -194,7 +237,7 @@ async function loadStaffView(query = "") {
         <td data-label="Overall">${badgeHTML(s.overall_status)}</td>
         <td data-label="Offices">${s.offices.map((o) => `${esc(o.office)}: ${esc(o.status)}`).join(" · ")}</td>
       </tr>
-    `).join("");
+    `);
   } catch (err) {
     showFlash(err.message, true);
   }
@@ -203,7 +246,8 @@ async function loadStaffView(query = "") {
 async function loadAdminView() {
   try {
     const data = await api("/api/admin/audit");
-    $("admin-audit-body").innerHTML = data.audit_log.map((row) => `
+    pagerState.admin = { items: data.audit_log, page: 1 };
+    renderPaginated("admin", "admin-audit-body", "admin-pager", (row) => `
       <tr>
         <th>${esc(row.timestamp.replace("T", " ").slice(0, 19))}</th>
         <td data-label="Who">${esc(row.who)}</td>
@@ -211,7 +255,7 @@ async function loadAdminView() {
         <td data-label="Target">${esc(row.target)}</td>
         <td data-label="Details">${esc(row.details)}</td>
       </tr>
-    `).join("");
+    `);
   } catch (err) {
     showFlash(err.message, true);
   }
