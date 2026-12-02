@@ -56,6 +56,10 @@ body {
 }
 
 @media (min-width: 761px) {
+  body:has(#view-app:not([hidden])) {
+    overflow: hidden;
+    height: 100dvh;
+  }
   .shell {
     height: 100dvh;
     overflow: hidden;
