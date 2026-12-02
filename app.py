@@ -350,6 +350,8 @@ def staff_update_clearance():
 def _upsert_students(db, students, actor: str):
     """Upsert Registrar student records and initialize per-office clearance rows."""
     now = _now_iso()
+    seed_pw = os.environ.get("DEV_SEED_PASSWORD", "ChangeMeDev123!")
+    pw_hash = generate_password_hash(seed_pw, method="pbkdf2:sha256")
     for s in students:
         sid = s["student_id"]
         reg_status = s.get("status", "ENROLLED")
@@ -366,6 +368,11 @@ def _upsert_students(db, students, actor: str):
                  email = excluded.email,
                  registrar_status = excluded.registrar_status""",
             (sid, full_name, program, year, s["email"], reg_status),
+        )
+        db.execute(
+            """INSERT OR IGNORE INTO users (username, password_hash, role, office, student_id)
+               VALUES (?, ?, 'student', NULL, ?)""",
+            (sid, pw_hash, sid),
         )
         # LOA students are placed on HOLD at the Registrar office
         office_status = "HOLD" if reg_status == "LOA" else "CLEARED"
