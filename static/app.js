@@ -82,6 +82,12 @@ function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+function formatLocalTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
 function renderNav(role) {
   const items = role === "student"
     ? [{ id: "panel-student", label: "My Clearance" }]
@@ -152,7 +158,7 @@ async function loadStudentView() {
         <th>${esc(o.office)}</th>
         <td data-label="Status">${badgeHTML(o.status)}</td>
         <td data-label="Remarks">${esc(o.reason || "Cleared")}</td>
-        <td data-label="Updated">${esc(o.updated_at.slice(0, 10))}</td>
+        <td data-label="Updated">${esc(formatLocalTime(o.updated_at))}</td>
       </tr>
     `).join("");
 
@@ -263,7 +269,7 @@ async function loadAdminView() {
     pagerState.admin = { items: data.audit_log, page: 1 };
     renderPaginated("admin", "admin-audit-body", "admin-pager", (row) => `
       <tr>
-        <th>${esc(row.timestamp.replace("T", " ").slice(0, 19))}</th>
+        <th>${esc(formatLocalTime(row.timestamp))}</th>
         <td data-label="Who">${esc(row.who)}</td>
         <td data-label="Action">${esc(row.action)}</td>
         <td data-label="Target">${esc(row.target)}</td>
@@ -422,8 +428,10 @@ async function verifySlipToken(tok) {
   try {
     const res = await api(`/api/clearance/verify?token=${encodeURIComponent(tok)}`);
     showVerifyNotice(`VALID: ${res.student_id} (${res.overall_status})`);
+    return true;
   } catch (err) {
     showVerifyNotice(`INVALID: ${err.message}`, true);
+    return false;
   }
 }
 
@@ -480,8 +488,8 @@ async function startQrScanner() {
       }
       if (decoded) {
         stopQrScanner();
-        $("verify-token-input").value = decoded;
-        await verifySlipToken(decoded);
+        const ok = await verifySlipToken(decoded);
+        if (ok) $("verify-token-input").value = decoded;
         return;
       }
     }

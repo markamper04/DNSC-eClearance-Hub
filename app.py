@@ -462,4 +462,5 @@ def admin_reports():
 if __name__ == "__main__":
     init_db()
     port = int(os.environ.get("PORT", "5000"))
-    app.run(host="0.0.0.0", port=port)
+    ssl_ctx = "adhoc" if os.environ.get("HTTPS") == "1" else None
+    app.run(host="0.0.0.0", port=port, ssl_context=ssl_ctx)
